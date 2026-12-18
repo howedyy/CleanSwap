@@ -19,7 +19,7 @@ export function Contact() {
 
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
-    defaultValues: { name: "", email: "", subject: "", message: "", company: "" },
+    defaultValues: { name: "", email: "", phone: "", subject: "", message: "", company: "" },
   });
 
   if (quoteRequest && quoteRequest.nonce !== seenNonce) {
@@ -212,6 +212,17 @@ export function Contact() {
                         type="email"
                         {...form.register("email")}
                         placeholder="you@example.com"
+                      />
+                    </Field>
+                    <Field id="phone" label="Phone Number" error={form.formState.errors.phone?.message}>
+                      <TextInput
+                        id="phone"
+                        type="tel"
+                        autoComplete="tel"
+                        inputMode="tel"
+                        error={Boolean(form.formState.errors.phone)}
+                        {...form.register("phone")}
+                        placeholder="e.g. 07700 900123"
                       />
                     </Field>
                     <Field id="subject" label="Subject / Service" error={form.formState.errors.subject?.message}>
