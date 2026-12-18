@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { contactSchema } from "@/lib/validation";
+import { contactSchema, normaliseUkPhone } from "@/lib/validation";
 import { clientIp, rateLimit, sanitiseForSheet } from "@/lib/server-utils";
 
 /**
@@ -21,12 +21,19 @@ export async function POST(request: Request) {
   }
   if (parsed.data.company) return Response.json({ ok: true });
 
-  const { name, email, subject, message } = parsed.data;
+  const { name, email, phone, subject, message } = parsed.data;
+  const normalisedPhone = normaliseUkPhone(phone) ?? phone;
   const googleWebhookUrl = process.env.GOOGLE_SCRIPT_CONTACT_WEBHOOK_URL;
   const web3FormsKey = process.env.WEB3FORMS_ACCESS_KEY;
 
   if (!googleWebhookUrl && !web3FormsKey) {
-    console.info("[api/contact] New enquiry (no webhook or key configured):", { name, email, subject, message });
+    console.info("[api/contact] New enquiry (no webhook or key configured):", {
+      name,
+      email,
+      phone: normalisedPhone,
+      subject,
+      message,
+    });
     return Response.json({ ok: true });
   }
 
@@ -36,7 +43,7 @@ export async function POST(request: Request) {
       const res = await fetch(googleWebhookUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(sanitiseForSheet({ type: "contact", name, email, subject, message })),
+        body: JSON.stringify(sanitiseForSheet({ type: "contact", name, email, phone: normalisedPhone, subject, message })),
         cache: "no-store",
         signal: AbortSignal.timeout(10_000),
       });
@@ -56,8 +63,9 @@ export async function POST(request: Request) {
           from_name: "Clean Sweep Oasis Website",
           name,
           email,
+          phone: normalisedPhone,
           replyto: email,
-          message: `Service / Subject: ${subject}\n\n${message}`,
+          message: `Phone: ${normalisedPhone}\nService / Subject: ${subject}\n\n${message}`,
         }),
         cache: "no-store",
         signal: AbortSignal.timeout(10_000),

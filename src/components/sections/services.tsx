@@ -19,6 +19,8 @@ import { Button } from "@/components/ui/button";
 import { Reveal, SectionHeading } from "@/components/ui/section";
 import { Card3D, Pop3D } from "@/components/ui/card-3d";
 import { useQuote } from "@/components/quote/quote-provider";
+import { ChristmasOfferBox } from "@/components/sections/christmas-offer-box";
+import { CHRISTMAS_EVENT_ACTIVE } from "@/lib/seasonal";
 import { SITE } from "@/lib/site";
 
 interface ServicePackage {
@@ -187,7 +189,13 @@ export function Services() {
           description="Clear, competitive pricing for commercial, deep cleaning, certified confined space and specialist property support. Tap any package for full details. Free no-obligation quotations available for every project."
         />
 
-        <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {CHRISTMAS_EVENT_ACTIVE && (
+          <Reveal delay={0.05} y={20} className="mt-12">
+            <ChristmasOfferBox />
+          </Reveal>
+        )}
+
+        <div className={`${CHRISTMAS_EVENT_ACTIVE ? "mt-12" : "mt-16"} grid gap-6 sm:grid-cols-2 lg:grid-cols-3`}>
           {SERVICES.map((service, i) => {
             const Icon = service.icon;
             const a = ACCENT[service.accent];
